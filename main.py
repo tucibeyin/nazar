@@ -1,6 +1,7 @@
 """Nazar API — FastAPI uygulama girişi ve endpoint tanımları."""
 
 import os
+import secrets
 import sys
 from contextlib import asynccontextmanager
 

@@ -236,3 +236,10 @@ class TestEmptyDatabase:
         c = _make_client(ayetler=[])
         r = c.get("/api/v1/nazar/0")
         assert r.status_code == 503
+
+
+class TestWebSocketHatimRoom:
+    def test_ws_missing_room_closes(self, client_with_key: TestClient) -> None:
+        with pytest.raises(Exception):
+            with client_with_key.websocket_connect("/ws/hatim-halkasi/NONEXISTENT?api_key=test-secret-key") as ws:
+                ws.receive_json()
