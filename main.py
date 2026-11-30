@@ -85,7 +85,7 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 _allowed_origins = [
     o.strip()
-    for o in os.getenv("ALLOWED_ORIGINS", "https://nazar.aracabak.com").split(",")
+    for o in os.getenv("ALLOWED_ORIGINS", "https://nazar.tucibeyin.com").split(",")
     if o.strip()
 ]
 

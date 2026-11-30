@@ -78,7 +78,7 @@ flowchart TD
         SVC[Servisler]
     end
 
-    subgraph Backend["☁️ FastAPI Sunucu\nnazar.aracabak.com"]
+    subgraph Backend["☁️ FastAPI Sunucu\nnazar.tucibeyin.com"]
         API[REST API]
         WS[WebSocket /ws]
         DB[(quran_data.json)]
@@ -348,7 +348,7 @@ flowchart TD
         SPREFS[SharedPreferences\nNamaz vakti önbelleği]
     end
 
-    subgraph Sunucu["☁️ Sunucu (nazar.aracabak.com)"]
+    subgraph Sunucu["☁️ Sunucu (nazar.tucibeyin.com)"]
         NGINX[Nginx\nTLS sonlandırma]
         UVICORN[Uvicorn\nFastAPI ASGI]
         STATIC[(Statik MP3\nSes dosyaları)]

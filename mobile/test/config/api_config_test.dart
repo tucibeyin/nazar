@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nazar_app/config/api_config.dart';
 
 // Testlerde baseUrl çevre değişkeni enjekte edilmediği için
-// varsayılan 'https://nazar.aracabak.com' kullanılır.
-const _base = 'https://nazar.aracabak.com';
+// varsayılan 'https://nazar.tucibeyin.com' kullanılır.
+const _base = 'https://nazar.tucibeyin.com';
 
 void main() {
   group('ApiConfig parametreli endpoint\'ler', () {

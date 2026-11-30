@@ -10,7 +10,7 @@ REPO_URL=https://github.com/tucibeyin/nazar_app.git
 
 echo "▸ Sistem paketleri..."
 apt-get update -qq
-apt-get install -y python3.12 python3.12-venv nginx certbot python3-certbot-nginx git
+apt-get install -y python3 python3-venv nginx certbot python3-certbot-nginx git curl
 
 echo "▸ Uygulama kullanıcısı oluşturuluyor..."
 id "$APP_USER" &>/dev/null || useradd -r -m -d "$APP_DIR" "$APP_USER"
@@ -22,14 +22,14 @@ fi
 chown -R "$APP_USER:$APP_USER" "$APP_DIR"
 
 echo "▸ Python sanal ortamı kuruluyor..."
-sudo -u "$APP_USER" python3.12 -m venv "$APP_DIR/venv"
+sudo -u "$APP_USER" python3 -m venv "$APP_DIR/venv"
 sudo -u "$APP_USER" "$APP_DIR/venv/bin/pip" install -r "$APP_DIR/requirements.txt" -q
 
 echo "▸ .env dosyası oluştur (doldurman gerekiyor)..."
 if [ ! -f "$APP_DIR/.env" ]; then
   cat > "$APP_DIR/.env" <<'ENVEOF'
 API_KEY=BURAYA_API_KEY_GIR
-ALLOWED_ORIGINS=https://nazar.aracabak.com
+ALLOWED_ORIGINS=https://nazar.tucibeyin.com
 RATE_LIMIT=30/minute
 ENVEOF
   echo "  → $APP_DIR/.env oluşturuldu. API_KEY'i doldurmayı unutma!"
@@ -78,5 +78,5 @@ fi
 
 echo ""
 echo "✓ Kurulum tamamlandı!"
-echo "  SSL için: certbot --nginx -d nazar.aracabak.com"
+echo "  SSL için: certbot --nginx -d nazar.tucibeyin.com"
 echo "  Durum:    systemctl status nazar"

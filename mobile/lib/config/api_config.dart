@@ -1,10 +1,10 @@
 class ApiConfig {
   // Derleme zamanında enjekte edilir:
-  //   flutter run --dart-define=API_BASE_URL=https://nazar.aracabak.com
+  //   flutter run --dart-define=API_BASE_URL=https://nazar.tucibeyin.com
   //   flutter run --dart-define=API_KEY=xxx
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://nazar.aracabak.com',
+    defaultValue: 'https://nazar.tucibeyin.com',
   );
 
   // Boşsa istek başlığına eklenmez.
