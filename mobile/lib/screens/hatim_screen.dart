@@ -69,20 +69,11 @@ class _HatimScreenState extends ConsumerState<HatimScreen>
       if (!mounted) return;
       setState(() { _current = hatimAyet; _hatimState = _HatimState.playing; });
       await _audio.playFromPath(hatimAyet.ayet.mp3Url);
-      _prefetchNext(index, hatimAyet.total);
     } on ApiException catch (e) {
       if (mounted) setState(() { _hatimState = _HatimState.error; _errorMsg = e.message; });
     } catch (e) {
       if (mounted) setState(() { _hatimState = _HatimState.error; _errorMsg = 'Bir hata oluştu.'; });
     }
-  }
-
-  void _prefetchNext(int currentIndex, int total) {
-    if (_repeat) return;
-    final nextIndex = (currentIndex + 1) % total;
-    ref.read(apiServiceProvider).fetchHatimAyet(nextIndex).then((next) {
-      _audio.prefetch(next.ayet.mp3Url);
-    }).catchError((_) {});
   }
 
   Future<void> _advance() async {

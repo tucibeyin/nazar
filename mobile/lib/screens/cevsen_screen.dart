@@ -111,7 +111,6 @@ class _CevsenScreenState extends ConsumerState<CevsenScreen>
 
       setState(() => _playState = _PlayState.playing);
       await _audio.playFromPath(_playlist[_playIndex].ayet.mp3Url);
-      _prefetchNext(_playIndex);
     } on ApiException catch (e) {
       if (mounted) setState(() { _playState = _PlayState.error; _errorMsg = e.message; });
     } catch (_) {
@@ -128,7 +127,6 @@ class _CevsenScreenState extends ConsumerState<CevsenScreen>
       } else if (_playIndex + 1 < _playlist.length) {
         if (mounted) setState(() => _playIndex++);
         _saveProgress(_playIndex);
-        _prefetchNext(_playIndex);
         await _audio.playFromPath(_playlist[_playIndex].ayet.mp3Url);
       } else {
         _saveProgress(0);
@@ -138,14 +136,6 @@ class _CevsenScreenState extends ConsumerState<CevsenScreen>
       if (mounted) setState(() { _playState = _PlayState.error; _errorMsg = 'Ses çalınamadı.'; });
     } finally {
       _advancing = false;
-    }
-  }
-
-  void _prefetchNext(int currentIndex) {
-    if (_repeat) return;
-    final nextIndex = currentIndex + 1;
-    if (nextIndex < _playlist.length) {
-      _audio.prefetch(_playlist[nextIndex].ayet.mp3Url);
     }
   }
 
@@ -195,7 +185,6 @@ class _CevsenScreenState extends ConsumerState<CevsenScreen>
       final int newIndex = (_playIndex - removedBefore).clamp(0, newPlaylist.length - 1);
       setState(() { _playlist = newPlaylist; _playIndex = newIndex; _playState = _PlayState.playing; });
       await _audio.playFromPath(newPlaylist[newIndex].ayet.mp3Url);
-      _prefetchNext(newIndex);
     } else {
       setState(() {
         _playlist = newPlaylist;
@@ -217,7 +206,6 @@ class _CevsenScreenState extends ConsumerState<CevsenScreen>
             .toList();
         if (mounted) {
           setState(() => _playlist = [..._playlist, ...newEntries]);
-          if (newEntries.isNotEmpty) _audio.prefetch(newEntries.first.ayet.mp3Url);
         }
       } catch (_) {}
     }
