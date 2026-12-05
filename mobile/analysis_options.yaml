@@ -6,6 +6,9 @@ analyzer:
     missing_return: error
     unused_import: warning
     unused_local_variable: warning
+    # material_ui paketi flutter/material.dart'ı yanlışlıkla deprecated işaretliyor.
+    # Bu uyarıyı bastırarak dart fix / VS Code'un material_ui önermesi engellenir.
+    deprecated_member_use: ignore
   exclude:
     - build/**
     - android/**

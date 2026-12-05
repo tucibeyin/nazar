@@ -41,8 +41,7 @@ sed -i '' -E "s/^version: .*/version: $VERSION/" pubspec.yaml
 
 # ── [1/5] Kalite kontrol ──────────────────────────────────────────────────────
 
-echo "▸ [1/5] Otomatik düzeltmeler ve kod analizi..."
-dart fix --apply
+echo "▸ [1/5] Kod analizi..."
 flutter analyze --no-fatal-infos
 
 # ── [2/5] Cache temizliği ─────────────────────────────────────────────────────
