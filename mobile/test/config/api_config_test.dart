@@ -41,11 +41,9 @@ void main() {
           '$_base/api/v1/hatim-halkasi/XYZ/juz/15');
     });
 
-    test('audioUrl path\'i baseUrl\'e ekler', () {
-      expect(
-        ApiConfig.audioUrl('/media/audio/001001.mp3'),
-        '$_base/media/audio/001001.mp3',
-      );
+    test('audioUrl tam URL\'yi olduğu gibi döndürür', () {
+      const cdnUrl = 'https://everyayah.com/data/Alafasy_128kbps/001001.mp3';
+      expect(ApiConfig.audioUrl(cdnUrl), cdnUrl);
     });
   });
 
