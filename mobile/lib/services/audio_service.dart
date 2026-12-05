@@ -1,26 +1,15 @@
+import 'dart:io';
+
 import 'package:audio_session/audio_session.dart' as audio_session;
 import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
 
-import '../config/api_config.dart';
 import '../core/logger.dart';
-
-// 300 ses dosyası, 30 gün TTL — sınırsız büyümesini engeller.
-class _AudioCacheManager extends CacheManager {
-  static const _key = 'nazar_audio';
-  static final _AudioCacheManager _instance = _AudioCacheManager._();
-  factory _AudioCacheManager() => _instance;
-
-  _AudioCacheManager._()
-      : super(Config(
-          _key,
-          stalePeriod: const Duration(days: 30),
-          maxNrOfCacheObjects: 300,
-        ));
-}
 
 class AudioService {
   final AudioPlayer _player = AudioPlayer();
+  File? _currentFile;
 
   Stream<PlayerState> get stateStream => _player.onPlayerStateChanged;
 
@@ -32,6 +21,9 @@ class AudioService {
 
   AudioService() {
     _configureSession();
+    _player.onPlayerStateChanged.listen((state) {
+      if (state == PlayerState.completed) _deleteCurrent();
+    });
   }
 
   Future<void> _configureSession() async {
@@ -59,15 +51,34 @@ class AudioService {
     }
   }
 
-  Future<void> playFromPath(String mp3Path) async {
-    if (mp3Path.isEmpty) {
-      AppLogger.warning('AudioService.play: mp3Path boş, atlanıyor');
+  void _deleteCurrent() {
+    final file = _currentFile;
+    _currentFile = null;
+    if (file != null && file.existsSync()) {
+      file.deleteSync();
+    }
+  }
+
+  Future<void> playFromPath(String mp3Url) async {
+    if (mp3Url.isEmpty) {
+      AppLogger.warning('AudioService.play: mp3Url boş, atlanıyor');
       return;
     }
     try {
-      final url = ApiConfig.audioUrl(mp3Path);
       AppLogger.info('AudioService.play');
-      final file = await _AudioCacheManager().getSingleFile(url);
+      _deleteCurrent();
+
+      final response = await http.get(Uri.parse(mp3Url));
+      if (response.statusCode != 200) {
+        throw HttpException('Invalid statusCode: ${response.statusCode}', uri: Uri.parse(mp3Url));
+      }
+
+      final dir = await getTemporaryDirectory();
+      final filename = mp3Url.split('/').last;
+      final file = File('${dir.path}/$filename');
+      await file.writeAsBytes(response.bodyBytes);
+      _currentFile = file;
+
       await _player.play(DeviceFileSource(file.path));
     } catch (e, st) {
       AppLogger.error('AudioService.play failed', e, st);
@@ -75,16 +86,16 @@ class AudioService {
     }
   }
 
-  // Sonraki ayetin ses dosyasını arka planda cache'e indirir.
-  void prefetch(String mp3Path) {
-    if (mp3Path.isEmpty) return;
-    final url = ApiConfig.audioUrl(mp3Path);
-    _AudioCacheManager().downloadFile(url).ignore();
-  }
-
   Future<void> pause() => _player.pause();
   Future<void> resume() => _player.resume();
-  Future<void> stop() => _player.stop();
 
-  void dispose() => _player.dispose();
+  Future<void> stop() async {
+    await _player.stop();
+    _deleteCurrent();
+  }
+
+  void dispose() {
+    _deleteCurrent();
+    _player.dispose();
+  }
 }

@@ -6,6 +6,7 @@ from pydantic import BaseModel, ValidationError
 
 AR_URL = "https://api.alquran.cloud/v1/quran/ar.alafasy"
 TR_URL = "https://api.alquran.cloud/v1/quran/tr.diyanet"
+CDN_BASE = "https://everyayah.com/data/Alafasy_128kbps"
 OUTPUT = "quran_data.json"
 
 
@@ -63,7 +64,7 @@ def build() -> None:
                 "ayet_no": ayet_no,
                 "arapca": ar_ayet.get("text", ""),
                 "meal": tr_ayet.get("text", ""),
-                "mp3_url": f"/media/quran_audio/{str(sure_no).zfill(3)}{str(ayet_no).zfill(3)}.mp3",
+                "mp3_url": f"{CDN_BASE}/{str(sure_no).zfill(3)}{str(ayet_no).zfill(3)}.mp3",
             }
             try:
                 validated = AyetSchema(**raw)

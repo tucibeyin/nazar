@@ -1,11 +1,9 @@
 """Nazar API — FastAPI uygulama girişi."""
 
 from contextlib import asynccontextmanager
-from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from starlette.middleware.gzip import GZipMiddleware
@@ -53,9 +51,3 @@ app.include_router(esma.router)
 app.include_router(prayer.router)
 app.include_router(packages.router)
 app.include_router(hatim.router)
-
-# Prodüksiyonda nginx /media/ rotasını doğrudan karşılar.
-# Geliştirme ortamında FastAPI servis eder.
-_media_path = Path(__file__).parent / "media"
-if _media_path.exists():
-    app.mount("/media", StaticFiles(directory=str(_media_path), check_dir=False), name="media")

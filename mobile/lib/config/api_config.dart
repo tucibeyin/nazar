@@ -23,7 +23,7 @@ class ApiConfig {
       '$baseUrl/api/v1/hatim-halkasi/$code';
   static String hatimHalkasiJuzEndpoint(String code, int juzNum) =>
       '$baseUrl/api/v1/hatim-halkasi/$code/juz/$juzNum';
-  static String audioUrl(String mp3Path) => '$baseUrl$mp3Path';
+  static String audioUrl(String mp3Url) => mp3Url;
 
   // WebSocket URL: https → wss, http → ws
   static String wsHatimHalkasiUrl(String code) {
