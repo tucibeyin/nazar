@@ -1,0 +1,42 @@
+# nazar — tek-node yapılandırma (single source of truth)
+# deploy/scripts/bootstrap_nodeD.sh bu dosyadan yararlanır.
+# Manuel referans — otomatik okunmaz; değişiklik sonrası servisi restart et.
+
+node: nodeD
+
+service:
+  name: nazar
+  app_dir: /var/www/nazar
+  backend_dir: /var/www/nazar/backend
+  venv: /var/www/nazar/venv
+  user: tucibeyin
+  port: 8014
+  health_url: http://127.0.0.1:8014/health
+
+repo:
+  url: https://github.com/tucibeyin/nazar.git
+  branch: main
+
+domain:
+  public: nazar.tucibeyin.com
+  ssl: letsencrypt
+
+gunicorn:
+  workers: auto           # 2×CPU+1, max 9 (gunicorn.conf.py)
+  worker_class: uvicorn.workers.UvicornWorker
+  timeout: 30
+  keepalive: 5
+  max_requests: 1000
+
+nginx:
+  rate_limit: 20r/s
+  burst: 50
+  max_body_size: 512k
+  media_dir: /var/www/nazar/media
+
+logging:
+  backend: journald
+  rotate_days: 7
+  nginx_rotate_days: 14
+
+disk_alarm_threshold_pct: 85

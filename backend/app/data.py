@@ -9,7 +9,7 @@ log = structlog.get_logger()
 
 # ─── Kuran Verisi ─────────────────────────────────────────────────────────────
 
-_data_path = Path(__file__).parent / "quran_data.json"
+_data_path = Path(__file__).parent.parent / "quran_data.json"
 if not _data_path.exists():
     raise RuntimeError("quran_data.json bulunamadı. Önce build_db.py çalıştırın.")
 

@@ -1,4 +1,4 @@
-"""Sosyal hatim halkaları — SQLite veritabanı katmanı."""
+"""Nazar API — Sosyal hatim halkaları SQLite veritabanı katmanı."""
 
 import secrets
 import string
@@ -6,7 +6,7 @@ from pathlib import Path
 
 import aiosqlite
 
-DB_PATH = Path(__file__).parent / "hatim.db"
+DB_PATH = Path(__file__).parent.parent / "hatim.db"
 
 _CHARSET = string.ascii_uppercase + string.digits
 

@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# VPS ilk kurulum scripti — bir kez çalıştırılır.
+# nodeD ilk kurulum scripti — bir kez çalıştırılır.
 #
-# Kullanım: ssh root@vps "bash -s" < infra/setup.sh
+# Kullanım: ssh root@<nodeD-IP> "bash -s" < deploy/scripts/bootstrap_nodeD.sh
 set -euo pipefail
 
-APP_DIR=/var/www/nazar_app
+APP_DIR=/var/www/nazar
+BACKEND_DIR=$APP_DIR/backend
 APP_USER=tucibeyin
-REPO_URL=https://github.com/tucibeyin/nazar_app.git
+REPO_URL=https://github.com/tucibeyin/nazar.git
 
 echo "▸ Sistem paketleri..."
 apt-get update -qq
@@ -23,20 +24,17 @@ chown -R "$APP_USER:$APP_USER" "$APP_DIR"
 
 echo "▸ Python sanal ortamı kuruluyor..."
 sudo -u "$APP_USER" python3 -m venv "$APP_DIR/venv"
-sudo -u "$APP_USER" "$APP_DIR/venv/bin/pip" install -r "$APP_DIR/requirements.txt" -q
+sudo -u "$APP_USER" "$APP_DIR/venv/bin/pip" install -r "$BACKEND_DIR/requirements.txt" -q
 
 echo "▸ .env dosyası oluştur (doldurman gerekiyor)..."
-if [ ! -f "$APP_DIR/.env" ]; then
-  cat > "$APP_DIR/.env" <<'ENVEOF'
-API_KEY=BURAYA_API_KEY_GIR
-ALLOWED_ORIGINS=https://nazar.tucibeyin.com
-RATE_LIMIT=30/minute
-ENVEOF
-  echo "  → $APP_DIR/.env oluşturuldu. API_KEY'i doldurmayı unutma!"
+if [ ! -f "$BACKEND_DIR/.env" ]; then
+  cp "$APP_DIR/deploy/nodeD/resources/.env.template" "$BACKEND_DIR/.env"
+  chown "$APP_USER:$APP_USER" "$BACKEND_DIR/.env"
+  echo "  → $BACKEND_DIR/.env oluşturuldu. API_KEY ve diğer değerleri doldurmayı unutma!"
 fi
 
 echo "▸ systemd servisi kuruluyor..."
-cp "$APP_DIR/infra/nazar-api.service" /etc/systemd/system/nazar.service
+cp "$APP_DIR/deploy/nodeD/systemd/nazar-api.service" /etc/systemd/system/nazar.service
 systemctl daemon-reload
 systemctl enable nazar
 systemctl start nazar
@@ -47,7 +45,7 @@ echo "$APP_USER ALL=(ALL) NOPASSWD: /bin/systemctl reload nazar.service, /bin/sy
 chmod 440 /etc/sudoers.d/nazar-deploy
 
 echo "▸ nginx konfigürasyonu..."
-cp "$APP_DIR/infra/nginx.conf" /etc/nginx/sites-available/nazar
+cp "$APP_DIR/deploy/nodeD/resources/nginx.conf" /etc/nginx/sites-available/nazar
 ln -sf /etc/nginx/sites-available/nazar /etc/nginx/sites-enabled/nazar
 nginx -t
 systemctl reload nginx
@@ -57,16 +55,15 @@ mkdir -p /var/log/nazar
 chown "$APP_USER:$APP_USER" /var/log/nazar
 
 echo "▸ Log rotation..."
-cp "$APP_DIR/infra/logrotate-nazar.conf" /etc/logrotate.d/nazar
+cp "$APP_DIR/deploy/nodeD/resources/logrotate-nazar.conf" /etc/logrotate.d/nazar
 
 echo "▸ Disk alarm scripti..."
-chmod +x "$APP_DIR/infra/disk-check.sh"
+chmod +x "$APP_DIR/deploy/nodeD/resources/disk-check.sh"
 # Her saat başı tüm bölümleri kontrol et
-(crontab -u "$APP_USER" -l 2>/dev/null; echo "0 * * * * $APP_DIR/infra/disk-check.sh") \
+(crontab -u "$APP_USER" -l 2>/dev/null; echo "0 * * * * $APP_DIR/deploy/nodeD/resources/disk-check.sh") \
   | sort -u | crontab -u "$APP_USER" -
 
 echo "▸ SSL sertifikası otomatik yenileme..."
-# certbot systemd timer'ı Ubuntu/Debian'da otomatik kurulur; yoksa cron ekle.
 if systemctl is-enabled certbot.timer &>/dev/null; then
   echo "  → certbot systemd timer aktif — ek ayar gerekmez."
 else

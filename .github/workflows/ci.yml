@@ -11,6 +11,9 @@ jobs:
   backend:
     name: Backend (Python)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
     steps:
       - uses: actions/checkout@v4
 
@@ -19,18 +22,19 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
 
       - name: Bağımlılıkları yükle
         run: pip install -r requirements-dev.txt
 
-      - name: Tip kontrolü (mypy)
-        run: mypy . --config-file mypy.ini
+      - name: Lint (ruff)
+        run: pip install ruff && ruff check .
 
       - name: Güvenlik taraması (pip-audit)
         run: pip-audit -r requirements.txt
 
       - name: Backend testleri + coverage (≥80%)
-        run: pytest tests/ -v --cov=. --cov-report=term-missing --cov-fail-under=80
+        run: pytest tests/ -v --cov=app --cov-report=term-missing --cov-fail-under=80
 
   # ─── Flutter Lint + Test ──────────────────────────────────────────────────────
   flutter-test:

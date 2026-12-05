@@ -1,6 +1,6 @@
 """
 Nazar API endpoint testleri.
-Çalıştırmak için:  cd /path/to/nazar_app && pytest tests/ -v
+Çalıştırmak için:  cd /path/to/nazar/backend && pytest tests/ -v
 """
 import os
 import sys
@@ -10,7 +10,6 @@ from unittest.mock import patch
 import pytest
 from fastapi.testclient import TestClient
 
-# sure_no / ayet_no alanları eklendi — _ayet_lookup bunlara ihtiyaç duyar.
 MOCK_AYETLER = [
     {
         "id": 1, "sure_no": 1, "ayet_no": 1,
@@ -36,15 +35,21 @@ MOCK_AYETLER = [
 def _make_client(api_key: str = "", ayetler: list | None = None) -> TestClient:
     """Test istemcisi — gerçek quran_data.json yerine mock veri kullanır."""
     data = ayetler if ayetler is not None else MOCK_AYETLER
+
     with (
         patch("builtins.open", create=True),
         patch("pathlib.Path.exists", return_value=True),
         patch("json.load", return_value=data),
     ):
-        for _mod in ("main", "data", "schemas", "middleware"):
-            sys.modules.pop(_mod, None)
+        # Tüm app.* ve main modüllerini temizle — temiz import için
+        for key in list(sys.modules.keys()):
+            if key == "main" or key == "app" or key.startswith("app."):
+                sys.modules.pop(key, None)
 
-        sys.path.insert(0, str(Path(__file__).parent.parent))
+        backend_dir = str(Path(__file__).parent.parent)
+        if backend_dir not in sys.path:
+            sys.path.insert(0, backend_dir)
+
         os.environ.setdefault("ALLOWED_ORIGINS", "http://testclient")
 
         if api_key:
@@ -52,12 +57,28 @@ def _make_client(api_key: str = "", ayetler: list | None = None) -> TestClient:
         else:
             os.environ.pop("API_KEY", None)
 
-        import main as app_module  # noqa: PLC0415
-        import data as data_module  # noqa: PLC0415
+        import app.data as data_module  # noqa: PLC0415
+        import main as app_module       # noqa: PLC0415
 
-        # Her iki modülün AYETLER referansını mock veriyle ezeriz.
-        app_module.AYETLER = data
-        data_module.AYETLER = data
+        # Mock veriyle ayet_lookup ve PACKAGES_RESPONSE'u senkronize et
+        data_module.ayet_lookup = {
+            (int(a["sure_no"]), int(a["ayet_no"])): a
+            for a in data
+            if "sure_no" in a and "ayet_no" in a
+        }
+        data_module.PACKAGES_RESPONSE = [
+            {
+                "id": p["id"],
+                "isim": p["isim"],
+                "aciklama": p["aciklama"],
+                "icon": p["icon"],
+                "ayet_sayisi": sum(
+                    1 for ref in p["ayet_refs"] if ref in data_module.ayet_lookup
+                ),
+            }
+            for p in data_module.TERAPI_PAKETLERI
+        ]
+
         return TestClient(app_module.app)
 
 
@@ -216,7 +237,6 @@ class TestPackagesEndpoint:
         assert "ayetler" in data
 
     def test_fatiha_ayetler_from_mock(self, client: TestClient) -> None:
-        # MOCK_AYETLER'de (1,1) ve (1,2) var — fatiha paketi bunları bulmalı.
         r = client.get("/api/v1/packages/fatiha")
         assert r.status_code == 200
         assert len(r.json()["ayetler"]) == 2
@@ -241,5 +261,7 @@ class TestEmptyDatabase:
 class TestWebSocketHatimRoom:
     def test_ws_missing_room_closes(self, client_with_key: TestClient) -> None:
         with pytest.raises(Exception):
-            with client_with_key.websocket_connect("/ws/hatim-halkasi/NONEXISTENT?api_key=test-secret-key") as ws:
+            with client_with_key.websocket_connect(
+                "/ws/hatim-halkasi/NONEXISTENT?api_key=test-secret-key"
+            ) as ws:
                 ws.receive_json()

@@ -7,11 +7,38 @@ Flutter mobil uygulama + FastAPI backend. Kamera ile fotoğraf çeker, SHA-256 h
 ## Klasör Yapısı
 
 ```
-nazar_app/
-├── main.py                  # FastAPI backend
-├── build_db.py              # quran_data.json üretici
-├── requirements.txt         # Python bağımlılıkları
-├── tests/                   # Backend pytest testleri
+nazar/
+├── backend/                 # FastAPI backend
+│   ├── main.py              # App girişi (router mount)
+│   ├── gunicorn.conf.py     # Gunicorn üretim ayarları
+│   ├── pyproject.toml       # ruff + pyright config
+│   ├── requirements.txt
+│   ├── requirements-dev.txt
+│   ├── build_db.py          # quran_data.json üretici
+│   ├── quran_data.json      # Kuran verisi
+│   ├── app/
+│   │   ├── config.py        # Merkezi env var okuma
+│   │   ├── database.py      # SQLite (hatim odaları)
+│   │   ├── data.py          # AYETLER, ESMAUL_HUSNA, PAKETLER
+│   │   ├── core/            # logger, middleware, rate_limit
+│   │   ├── routers/         # health, nazar, esma, prayer, packages, hatim
+│   │   ├── schemas/         # Pydantic modelleri
+│   │   └── services/        # prayer_service (yerel hesaplama)
+│   └── tests/
+│       └── test_api.py
+├── deploy/                  # Altyapı ve operasyon (nodeD)
+│   ├── cluster.yaml         # Tek-node yapılandırma (SoT)
+│   ├── documents/
+│   │   ├── 00_README.md     # Deploy dizini rehberi
+│   │   ├── 01_architecture.md
+│   │   └── ADR/             # Mimari karar kayıtları
+│   ├── nodeD/
+│   │   ├── specs.md         # Sunucu özellikleri
+│   │   ├── systemd/         # nazar-api.service
+│   │   └── resources/       # nginx.conf, logrotate, disk-check, .env.template
+│   └── scripts/
+│       ├── bootstrap_nodeD.sh  # İlk kurulum
+│       └── deploy.sh           # Rutin deploy (git pull + health + rollback)
 ├── .github/workflows/       # CI/CD pipeline
 └── mobile/
     └── lib/
@@ -76,10 +103,22 @@ cp mobile/dart_defines.example.json mobile/dart_defines.json
 # dart_defines.json içine API_KEY değerini gir
 ```
 
+## Deploy Akışı
+
+```
+local: git push origin main
+  → nodeD: bash deploy/scripts/deploy.sh
+```
+
+İlk kurulum: `ssh root@<nodeD-IP> "bash -s" < deploy/scripts/bootstrap_nodeD.sh`
+
+Mimari detaylar: `deploy/documents/01_architecture.md`  
+Sunucu specs: `deploy/nodeD/specs.md`
+
 ## Komutlar
 
 ```bash
-# Backend
+# Backend (backend/ dizininden)
 pip install -r requirements.txt
 uvicorn main:app --host 0.0.0.0 --port 8000
 pytest tests/ -v

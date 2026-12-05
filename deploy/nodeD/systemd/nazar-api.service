@@ -7,9 +7,9 @@ Wants=network-online.target
 Type=notify
 User=tucibeyin
 Group=tucibeyin
-WorkingDirectory=/var/www/nazar_app
-EnvironmentFile=/var/www/nazar_app/.env
-ExecStart=/var/www/nazar_app/venv/bin/gunicorn -c /var/www/nazar_app/gunicorn.conf.py main:app
+WorkingDirectory=/var/www/nazar/backend
+EnvironmentFile=/var/www/nazar/backend/.env
+ExecStart=/var/www/nazar/venv/bin/gunicorn -c /var/www/nazar/backend/gunicorn.conf.py main:app
 ExecReload=/bin/kill -s HUP $MAINPID
 KillMode=mixed
 TimeoutStopSec=30
@@ -23,7 +23,7 @@ SyslogIdentifier=nazar
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
-ReadWritePaths=/var/www/nazar_app
+ReadWritePaths=/var/www/nazar
 
 [Install]
 WantedBy=multi-user.target

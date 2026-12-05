@@ -1,0 +1,49 @@
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.ruff.lint]
+select = [
+    "E",      # pycodestyle errors
+    "F",      # pyflakes (unused imports, undefined names)
+    "I",      # isort
+    "UP",     # pyupgrade (modern Python syntax)
+    "B",      # flake8-bugbear
+    "ASYNC",  # flake8-async (blocking calls in async)
+    "RUF",    # ruff-specific
+    "G",      # flake8-logging-format
+    "PIE",    # flake8-pie
+    "SIM",    # flake8-simplify
+]
+ignore = [
+    # FastAPI: Depends()/Query() default argument — kasıtlı pattern
+    "B008",
+    # Kasıtlı geniş except: router resilience
+    "BLE001",
+    # SQL sorguları uzun satır gerektiriyor
+    "E501",
+    # logging.error(..., exc_info=True) tercih
+    "G201",
+    # Türkçe yorum/string karakterleri (ğ, ş, ı, ü, ö, ç) — false positive
+    "RUF001", "RUF002", "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "BLE001"]
+# routers: lazy import kasıtlı (prayer fallback)
+"app/routers/prayer.py" = ["PLC0415"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.pyright]
+pythonVersion = "3.12"
+pythonPlatform = "Linux"
+typeCheckingMode = "basic"
+venvPath = ".."
+venv = "venv"
+reportUnusedImport = "warning"
+reportMissingImports = "error"
+reportMissingModuleSource = "none"
+include = ["app", "tests"]
+exclude = ["**/__pycache__"]

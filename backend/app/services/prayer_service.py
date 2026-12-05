@@ -57,7 +57,6 @@ def prayer_times_local(lat: float, lng: float, dt: date) -> dict[str, str]:
     jd = _julian_date(dt.year, dt.month, dt.day)
     dec, eqt = _sun_position(jd - lng / (15 * 24))
 
-    # Yerel güneş saatiyle öğle vakti
     dhuhr = 12 - eqt
 
     def _hour_angle(angle: float, after: bool) -> float:
@@ -83,9 +82,8 @@ def prayer_times_local(lat: float, lng: float, dt: date) -> dict[str, str]:
     asr     = _asr()
     maghrib = _hour_angle(-0.833, after=True)
     isha    = _hour_angle(-17.0,  after=True)
-    imsak   = fajr - 10.0 / 60          # Fajr'dan 10 dk önce
+    imsak   = fajr - 10.0 / 60
 
-    # UTC'ye çevir: yerel güneş saati - boylam/15
     lng_offset = lng / 15.0
     utc_times = {
         "Imsak":   _fix_hour(imsak   - lng_offset),
@@ -97,7 +95,6 @@ def prayer_times_local(lat: float, lng: float, dt: date) -> dict[str, str]:
         "Isha":    _fix_hour(isha    - lng_offset),
     }
 
-    # Koordinatın yerel saatine çevir
     tz_name = _tf.timezone_at(lat=lat, lng=lng) or "UTC"
     tz = ZoneInfo(tz_name)
 

@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # VPS'te sıfır-kesinti backend deployment — health check + otomatik rollback
 #
-# Kullanım (local makineden):
-#   ssh user@vps "cd /var/www/nazar_app && bash infra/deploy.sh"
+# Kullanım (sunucuda /var/www/nazar içinden):
+#   bash deploy/scripts/deploy.sh
 #
-# Ön koşullar (ilk kurulum için infra/setup.sh çalıştır):
-#   - /var/www/nazar_app dizininde git repo klonlanmış
-#   - /var/www/nazar_app/venv Python sanal ortamı oluşturulmuş
-#   - /var/www/nazar_app/.env dosyası doldurulmuş
+# Ön koşullar (ilk kurulum için deploy/scripts/bootstrap_nodeD.sh çalıştır):
+#   - /var/www/nazar dizininde git repo klonlanmış
+#   - /var/www/nazar/venv Python sanal ortamı oluşturulmuş
+#   - /var/www/nazar/.env dosyası doldurulmuş
 #   - nazar.service systemd'ye kurulmuş
 set -euo pipefail
 
-APP_DIR=/var/www/nazar_app
+APP_DIR=/var/www/nazar
 SERVICE=nazar
 HEALTH_URL=http://127.0.0.1:8014/health
 HEALTH_RETRIES=6
@@ -37,7 +37,7 @@ fi
 # ─── [2/4] Bağımlılıklar ─────────────────────────────────────────────────────
 echo "▸ [2/4] Bağımlılıklar kuruluyor..."
 source venv/bin/activate
-pip install -r requirements.txt --quiet
+pip install -r backend/requirements.txt --quiet
 
 # ─── [3/4] Sıfır-kesinti yeniden yükleme ─────────────────────────────────────
 echo "▸ [3/4] Sıfır-kesinti yeniden yükleme (SIGHUP → graceful restart)..."
