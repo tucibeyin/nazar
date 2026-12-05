@@ -35,6 +35,7 @@ class _IlkyardimScreenState extends ConsumerState<IlkyardimScreen>
 
   StreamSubscription<PlayerState>? _stateSub;
   StreamSubscription<void>? _completionSub;
+  late final _audio = ref.read(audioServiceProvider);
 
   @override
   void initState() {
@@ -48,13 +49,12 @@ class _IlkyardimScreenState extends ConsumerState<IlkyardimScreen>
   }
 
   Future<void> _setup() async {
-    final audio = ref.read(audioServiceProvider);
-    await audio.stop();
+    await _audio.stop();
 
-    _stateSub = audio.stateStream.listen((s) {
+    _stateSub = _audio.stateStream.listen((s) {
       if (mounted) setState(() => _isPlaying = s == PlayerState.playing);
     });
-    _completionSub = audio.completionStream.listen((_) {
+    _completionSub = _audio.completionStream.listen((_) {
       if (mounted) _advance();
     });
 
@@ -84,7 +84,7 @@ class _IlkyardimScreenState extends ConsumerState<IlkyardimScreen>
   Future<void> _playAt(int index) async {
     if (_ayetler.isEmpty || index >= _ayetler.length) return;
     if (mounted) setState(() => _currentIndex = index);
-    await ref.read(audioServiceProvider).playFromPath(_ayetler[index].mp3Url);
+    await _audio.playFromPath(_ayetler[index].mp3Url);
   }
 
   void _advance() {
@@ -94,11 +94,10 @@ class _IlkyardimScreenState extends ConsumerState<IlkyardimScreen>
 
   Future<void> _toggleAudio() async {
     HapticFeedback.lightImpact();
-    final audio = ref.read(audioServiceProvider);
     if (_isPlaying) {
-      await audio.pause();
+      await _audio.pause();
     } else if (_ayetler.isNotEmpty) {
-      await audio.resume();
+      await _audio.resume();
     }
   }
 
@@ -107,7 +106,7 @@ class _IlkyardimScreenState extends ConsumerState<IlkyardimScreen>
     _breathCtrl.dispose();
     _stateSub?.cancel();
     _completionSub?.cancel();
-    ref.read(audioServiceProvider).stop();
+    _audio.stop();
     super.dispose();
   }
 
