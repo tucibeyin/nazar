@@ -350,9 +350,8 @@ class _CevsenScreenState extends ConsumerState<CevsenScreen>
     return ReorderableListView.builder(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
       itemCount: cevsen.length,
-      onReorder: (oldIndex, newIndex) {
+      onReorderItem: (oldIndex, newIndex) {
         final updated = [...cevsen];
-        if (newIndex > oldIndex) newIndex--;
         updated.insert(newIndex, updated.removeAt(oldIndex));
         ref.read(cevsenProvider.notifier).reorder(updated);
       },
