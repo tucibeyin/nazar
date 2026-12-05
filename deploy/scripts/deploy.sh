@@ -39,9 +39,9 @@ echo "▸ [2/4] Bağımlılıklar kuruluyor..."
 source venv/bin/activate
 pip install -r backend/requirements.txt --quiet
 
-# ─── [3/4] Sıfır-kesinti yeniden yükleme ─────────────────────────────────────
-echo "▸ [3/4] Sıfır-kesinti yeniden yükleme (SIGHUP → graceful restart)..."
-sudo systemctl reload "$SERVICE"
+# ─── [3/4] Yeniden başlatma ──────────────────────────────────────────────────
+echo "▸ [3/4] Servis yeniden başlatılıyor..."
+sudo systemctl restart "$SERVICE"
 
 # ─── [4/4] Health check ───────────────────────────────────────────────────────
 echo "▸ [4/4] Health check ($HEALTH_RETRIES deneme × ${HEALTH_WAIT}s)..."
@@ -57,7 +57,7 @@ for i in $(seq 1 "$HEALTH_RETRIES"); do
     echo "✗ Health check $HEALTH_RETRIES denemede başarısız — rollback başlıyor..."
     git reset --hard "$PREV_COMMIT"
     pip install -r requirements.txt --quiet
-    sudo systemctl reload "$SERVICE"
+    sudo systemctl restart "$SERVICE"
     echo "✗ Rollback tamamlandı: $PREV_COMMIT"
     echo "  Servisi kontrol et: sudo systemctl status $SERVICE"
     exit 1
