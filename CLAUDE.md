@@ -26,18 +26,18 @@ nazar/
 │   │   └── services/        # prayer_service (yerel hesaplama)
 │   └── tests/
 │       └── test_api.py
-├── deploy/                  # Altyapı ve operasyon (nodeD)
+├── deploy/                  # Altyapı ve operasyon (nodeDE)
 │   ├── cluster.yaml         # Tek-node yapılandırma (SoT)
 │   ├── documents/
 │   │   ├── 00_README.md     # Deploy dizini rehberi
 │   │   ├── 01_architecture.md
 │   │   └── ADR/             # Mimari karar kayıtları
-│   ├── nodeD/
+│   ├── nodeDE/
 │   │   ├── specs.md         # Sunucu özellikleri
 │   │   ├── systemd/         # nazar-api.service
 │   │   └── resources/       # nginx.conf, logrotate, disk-check, .env.template
 │   └── scripts/
-│       ├── bootstrap_nodeD.sh  # İlk kurulum
+│       ├── bootstrap_nodeDE.sh  # İlk kurulum
 │       └── deploy.sh           # Rutin deploy (git pull + health + rollback)
 ├── .github/workflows/       # CI/CD pipeline
 └── mobile/
@@ -107,13 +107,13 @@ cp mobile/dart_defines.example.json mobile/dart_defines.json
 
 ```
 local: git push origin main
-  → nodeD: bash deploy/scripts/deploy.sh
+  → nodeDE: bash deploy/scripts/deploy.sh
 ```
 
-İlk kurulum: `ssh root@<nodeD-IP> "bash -s" < deploy/scripts/bootstrap_nodeD.sh`
+İlk kurulum: `ssh root@<nodeDE-IP> "bash -s" < deploy/scripts/bootstrap_nodeDE.sh`
 
 Mimari detaylar: `deploy/documents/01_architecture.md`  
-Sunucu specs: `deploy/nodeD/specs.md`
+Sunucu specs: `deploy/nodeDEE/specs.md`
 
 ## Komutlar
 

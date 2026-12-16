@@ -1,4 +1,4 @@
-# nodeD — Sunucu Özellikleri
+# nodeDE — Sunucu Özellikleri
 
 | Alan        | Değer                          |
 |-------------|-------------------------------|
@@ -32,5 +32,5 @@
 
 ## Kurulum Referansı
 
-İlk kurulum için: `deploy/scripts/bootstrap_nodeD.sh`  
+İlk kurulum için: `deploy/scripts/bootstrap_nodeDE.sh`  
 Rutin deploy için: `deploy/scripts/deploy.sh`

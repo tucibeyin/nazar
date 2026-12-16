@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Disk kullanımı eşiği aşarsa syslog'a uyarı yazar.
 #
-# Cron (bootstrap_nodeD.sh tarafından eklenir — her saat başı çalışır):
-#   0 * * * * /var/www/nazar/deploy/nodeD/resources/disk-check.sh
+# Cron (bootstrap_nodeDE.sh tarafından eklenir — her saat başı çalışır):
+#   0 * * * * /var/www/nazar/deploy/nodeDEE/resources/disk-check.sh
 set -euo pipefail
 
 THRESHOLD=85

@@ -1,4 +1,4 @@
-# ADR-003: Tek Node Deployment (nodeD)
+# ADR-003: Tek Node Deployment (nodeDE)
 
 **Tarih:** 2026  
 **Durum:** Kabul edildi
@@ -9,7 +9,7 @@ Deploy topolojisi seçimi.
 
 ## Karar
 
-Tek VPS (nodeD) üzerinde tüm backend: nginx + Gunicorn + SQLite + statik medya.
+Tek VPS (nodeDE) üzerinde tüm backend: nginx + Gunicorn + SQLite + statik medya.
 
 ## Gerekçe
 
@@ -21,6 +21,6 @@ Tek VPS (nodeD) üzerinde tüm backend: nginx + Gunicorn + SQLite + statik medya
 
 ## Sonuçlar
 
-- `cluster.yaml`: `node: nodeD` tanımı.
+- `cluster.yaml`: `node: nodeDE` tanımı.
 - Yedeklilik yok — SLA düşük (%99+ yetersiz ise mimari revize edilmeli).
 - Hatim.db `/var/www/nazar/hatim.db` yolunda; deploy sırasında korunur (git-ignored).

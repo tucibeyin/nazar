@@ -3,7 +3,7 @@
 ## 1. Genel Bakış
 
 Nazar, mobil kamera uygulamasından alınan fotoğrafın SHA-256 hash'i ile Kuran ayeti seçen ve
-sesli okuyan bir Flutter mobil uygulamasıdır. Backend tek sunucu (nodeD) üzerinde çalışır.
+sesli okuyan bir Flutter mobil uygulamasıdır. Backend tek sunucu (nodeDE) üzerinde çalışır.
 
 ```
 [Flutter Mobil]
@@ -38,7 +38,7 @@ sesli okuyan bir Flutter mobil uygulamasıdır. Backend tek sunucu (nodeD) üzer
 
 | Node  | Rol           | Domain                   | Port |
 |-------|---------------|--------------------------|------|
-| nodeD | Backend + API | nazar.tucibeyin.com      | 443  |
+| nodeDE | Backend + API | nazar.tucibeyin.com      | 443  |
 
 ---
 
@@ -93,7 +93,7 @@ Flutter → POST /api/v1/hatim/room → room_code
 
 ```
 local: git push origin main
-  → nodeD: bash deploy/scripts/deploy.sh
+  → nodeDE: bash deploy/scripts/deploy.sh
       ├── [1/4] git pull origin main
       ├── [2/4] pip install -r requirements.txt
       ├── [3/4] systemctl reload nazar  (SIGHUP — sıfır-kesinti)

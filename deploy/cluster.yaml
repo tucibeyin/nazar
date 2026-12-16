@@ -1,8 +1,8 @@
 # nazar — tek-node yapılandırma (single source of truth)
-# deploy/scripts/bootstrap_nodeD.sh bu dosyadan yararlanır.
+# deploy/scripts/bootstrap_nodeDE.sh bu dosyadan yararlanır.
 # Manuel referans — otomatik okunmaz; değişiklik sonrası servisi restart et.
 
-node: nodeD
+node: nodeDE
 
 service:
   name: nazar

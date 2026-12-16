@@ -1,6 +1,6 @@
 # deploy/ — Nazar Altyapı Dizini
 
-Bu dizin nazar'ın tek canlı sunucusu **nodeD**'ye ait tüm operasyonel dosyaları içerir.
+Bu dizin nazar'ın tek canlı sunucusu **nodeDE**'ye ait tüm operasyonel dosyaları içerir.
 
 ## Dizin Yapısı
 
@@ -13,8 +13,8 @@ deploy/
 │   └── ADR/                        ← Mimari kararlar
 │       ├── 001_fastapi_gunicorn.md
 │       ├── 002_sha256_hash.md
-│       └── 003_nodeD_single_node.md
-├── nodeD/
+│       └── 003_nodeDE_single_node.md
+├── nodeDE/
 │   ├── specs.md                    ← Sunucu özellikleri ve servis listesi
 │   ├── systemd/
 │   │   └── nazar-api.service       ← systemd unit dosyası
@@ -24,7 +24,7 @@ deploy/
 │       ├── disk-check.sh           ← Disk alarm scripti
 │       └── .env.template           ← Ortam değişkenleri şablonu
 └── scripts/
-    ├── bootstrap_nodeD.sh          ← İlk kurulum (bir kez çalıştırılır)
+    ├── bootstrap_nodeDE.sh          ← İlk kurulum (bir kez çalıştırılır)
     └── deploy.sh                   ← Rutin deploy (git pull + health + rollback)
 ```
 
@@ -32,7 +32,7 @@ deploy/
 
 ```bash
 # Sunucuya root olarak bağlan, scripti çalıştır:
-ssh root@<nodeD-IP> "bash -s" < deploy/scripts/bootstrap_nodeD.sh
+ssh root@<nodeDE-IP> "bash -s" < deploy/scripts/bootstrap_nodeDE.sh
 ```
 
 ## Rutin Deploy

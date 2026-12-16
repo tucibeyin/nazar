@@ -4,7 +4,7 @@
 # Kullanım (sunucuda /var/www/nazar içinden):
 #   bash deploy/scripts/deploy.sh
 #
-# Ön koşullar (ilk kurulum için deploy/scripts/bootstrap_nodeD.sh çalıştır):
+# Ön koşullar (ilk kurulum için deploy/scripts/bootstrap_nodeDE.sh çalıştır):
 #   - /var/www/nazar dizininde git repo klonlanmış
 #   - /var/www/nazar/venv Python sanal ortamı oluşturulmuş
 #   - /var/www/nazar/.env dosyası doldurulmuş
