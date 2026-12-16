@@ -5,3 +5,11 @@ __pycache__/
 *.db
 mobile/dart_defines.json
 mobile/symbols_*.zip
+
+# macOS
+.DS_Store
+
+# Xcode auto-generated workspace dosyaları
+*.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+*.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings
+*.xcworkspace/xcshareddata/swiftpm/Package.resolved
