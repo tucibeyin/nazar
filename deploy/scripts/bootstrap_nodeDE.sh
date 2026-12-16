@@ -28,13 +28,13 @@ sudo -u "$APP_USER" "$APP_DIR/venv/bin/pip" install -r "$BACKEND_DIR/requirement
 
 echo "▸ .env dosyası oluştur (doldurman gerekiyor)..."
 if [ ! -f "$BACKEND_DIR/.env" ]; then
-  cp "$APP_DIR/deploy/nodeDEE/resources/.env.template" "$BACKEND_DIR/.env"
+  cp "$APP_DIR/deploy/nodeDE/resources/.env.template" "$BACKEND_DIR/.env"
   chown "$APP_USER:$APP_USER" "$BACKEND_DIR/.env"
   echo "  → $BACKEND_DIR/.env oluşturuldu. API_KEY ve diğer değerleri doldurmayı unutma!"
 fi
 
 echo "▸ systemd servisi kuruluyor..."
-cp "$APP_DIR/deploy/nodeDEE/systemd/nazar-api.service" /etc/systemd/system/nazar.service
+cp "$APP_DIR/deploy/nodeDE/systemd/nazar-api.service" /etc/systemd/system/nazar.service
 systemctl daemon-reload
 systemctl enable nazar
 systemctl start nazar
@@ -45,7 +45,7 @@ echo "$APP_USER ALL=(ALL) NOPASSWD: /bin/systemctl reload nazar.service, /bin/sy
 chmod 440 /etc/sudoers.d/nazar-deploy
 
 echo "▸ nginx konfigürasyonu..."
-cp "$APP_DIR/deploy/nodeDEE/resources/nginx.conf" /etc/nginx/sites-available/nazar
+cp "$APP_DIR/deploy/nodeDE/resources/nginx.conf" /etc/nginx/sites-available/nazar
 ln -sf /etc/nginx/sites-available/nazar /etc/nginx/sites-enabled/nazar
 nginx -t
 systemctl reload nginx
@@ -55,12 +55,12 @@ mkdir -p /var/log/nazar
 chown "$APP_USER:$APP_USER" /var/log/nazar
 
 echo "▸ Log rotation..."
-cp "$APP_DIR/deploy/nodeDEE/resources/logrotate-nazar.conf" /etc/logrotate.d/nazar
+cp "$APP_DIR/deploy/nodeDE/resources/logrotate-nazar.conf" /etc/logrotate.d/nazar
 
 echo "▸ Disk alarm scripti..."
-chmod +x "$APP_DIR/deploy/nodeDEE/resources/disk-check.sh"
+chmod +x "$APP_DIR/deploy/nodeDE/resources/disk-check.sh"
 # Her saat başı tüm bölümleri kontrol et
-(crontab -u "$APP_USER" -l 2>/dev/null; echo "0 * * * * $APP_DIR/deploy/nodeDEE/resources/disk-check.sh") \
+(crontab -u "$APP_USER" -l 2>/dev/null; echo "0 * * * * $APP_DIR/deploy/nodeDE/resources/disk-check.sh") \
   | sort -u | crontab -u "$APP_USER" -
 
 echo "▸ SSL sertifikası otomatik yenileme..."

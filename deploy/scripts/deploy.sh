@@ -56,7 +56,7 @@ for i in $(seq 1 "$HEALTH_RETRIES"); do
     echo ""
     echo "✗ Health check $HEALTH_RETRIES denemede başarısız — rollback başlıyor..."
     git reset --hard "$PREV_COMMIT"
-    pip install -r requirements.txt --quiet
+    pip install -r backend/requirements.txt --quiet
     sudo systemctl restart "$SERVICE"
     echo "✗ Rollback tamamlandı: $PREV_COMMIT"
     echo "  Servisi kontrol et: sudo systemctl status $SERVICE"
