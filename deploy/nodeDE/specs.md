@@ -24,7 +24,6 @@
 | Ortam değişkenleri                 | /var/www/nazar/.env                      |
 | Kuran verisi                       | /var/www/nazar/quran_data.json           |
 | Hatim veritabanı                   | /var/www/nazar/hatim.db                  |
-| MP3 medya                          | /var/www/nazar/media/                    |
 | systemd unit                       | /etc/systemd/system/nazar.service        |
 | nginx site config                  | /etc/nginx/sites-available/nazar         |
 | SSL sertifikası                    | /etc/letsencrypt/live/nazar.tucibeyin.com/ |

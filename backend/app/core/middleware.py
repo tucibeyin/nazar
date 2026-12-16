@@ -57,7 +57,6 @@ class ApiKeyMiddleware:
     """X-API-Key header doğrulaması — public path'ler muaf tutulur."""
 
     _PUBLIC_PATHS: frozenset[str] = frozenset({"/health"})
-    _PUBLIC_PREFIXES: tuple[str, ...] = ("/media/",)
 
     def __init__(self, app: ASGIApp, api_key: str) -> None:
         self.app = app
@@ -69,11 +68,7 @@ class ApiKeyMiddleware:
             return
 
         path: str = scope.get("path", "")
-        if (
-            not self._api_key
-            or path in self._PUBLIC_PATHS
-            or any(path.startswith(p) for p in self._PUBLIC_PREFIXES)
-        ):
+        if not self._api_key or path in self._PUBLIC_PATHS:
             await self.app(scope, receive, send)
             return
 
