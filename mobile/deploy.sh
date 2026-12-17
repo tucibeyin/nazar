@@ -66,7 +66,13 @@ SYMBOLS_ARCHIVE="symbols_${VERSION}_$(date +%Y%m%d_%H%M).zip"
 zip -r "$SYMBOLS_ARCHIVE" "$SYMBOLS_DIR"
 echo "  → $SYMBOLS_ARCHIVE — sakla, crash stack trace çözümlemesi için gerekli"
 
-# ── [5/5] TestFlight upload ───────────────────────────────────────────────────
+# ── [5/5] Doğrulama + Upload ─────────────────────────────────────────────────
+
+echo "▸ [5/5] Doğrulanıyor..."
+xcrun altool --validate-app --type ios \
+  -f build/ios/ipa/*.ipa \
+  -u "$APPLE_ID" \
+  -p "$APP_SPECIFIC_PASS"
 
 echo "▸ [5/5] Apple sunucularına gönderiliyor..."
 xcrun altool --upload-app --type ios \
